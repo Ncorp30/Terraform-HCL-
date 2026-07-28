@@ -5,6 +5,8 @@ package main
 
 import (
 	"flag"
+	"log"
+	"os"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/plugin"
 	"github.com/hashicorp/terraform-provider-scaffolding/internal/provider"
@@ -35,6 +37,11 @@ func main() {
 	flag.BoolVar(&debugMode, "debug", false, "set to true to run the provider with support for debuggers like delve")
 	flag.Parse()
 
+	if flag.NArg() != 0 {
+		log.Printf("unexpected arguments: %v", flag.Args())
+		os.Exit(2)
+	}
+
 	opts := &plugin.ServeOpts{
 		Debug: debugMode,
 
@@ -44,5 +51,8 @@ func main() {
 		ProviderFunc: provider.New(version),
 	}
 
-	plugin.Serve(opts)
+	if err := plugin.Serve(opts); err != nil {
+		log.Printf("error serving provider: %v", err)
+		os.Exit(1)
+	}
 }
