@@ -14,7 +14,8 @@ import (
 // to create a provider server to which the CLI can reattach.
 var providerFactories = map[string]func() (*schema.Provider, error){
 	"scaffolding": func() (*schema.Provider, error) {
-		return New("dev")(), nil
+		p := New("dev")()
+		return p, nil
 	},
 }
 
